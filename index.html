@@ -1,1 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КиноДома</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #101116; color: white; font: 16px Arial, sans-serif; }
+    header { padding: 24px max(20px, calc((100vw - 1100px) / 2)); background: #191b23; }
+    h1 { margin: 0 0 8px; color: #ffcf54; }
+    header p { margin: 0; color: #bbb; }
+    main { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+    input { width: 100%; padding: 14px; border: 1px solid #454755;
+            border-radius: 10px; background: #22242e; color: white; font-size: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 20px; margin-top: 24px; }
+    .card { overflow: hidden; border-radius: 12px; background: #22242e; }
+    .poster { display: grid; place-items: center; height: 160px;
+              background: linear-gradient(135deg, #694b99, #cf784f); font-size: 60px; }
+    .content { padding: 16px; }
+    .content h2 { margin: 0 0 8px; font-size: 20px; }
+    .content p { color: #bbb; line-height: 1.4; }
+    button { padding: 11px 16px; border: 0; border-radius: 8px;
+             background: #ffcf54; color: #181818; font-weight: bold; cursor: pointer; }
+    #player { margin-top: 32px; }
+    iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
+    a { color: #ffcf54; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎬 КиноДома</h1>
+    <p>Смотрим фильмы, доступные для легального показа</p>
+  </header>
 
+  <main>
+    <input id="search" type="search" placeholder="Найти фильм…">
+    <div id="catalog" class="grid"></div>
+    <section id="player"></section>
+  </main>
+
+  <script>
+    // Добавляй сюда только фильмы, для которых разрешён показ на твоём сайте.
+    const films = [
+      {
+        title: "Big Buck Bunny",
+        year: 2008,
+        description: "Короткометражный анимационный фильм Blender Foundation.",
+        icon: "🐰",
+        youtubeId: "YE7VzlLtp-4",
+        credit: "Blender Foundation — https://peach.blender.org/"
+      }
+    ];
+
+    const catalog = document.querySelector("#catalog");
+    const player = document.querySelector("#player");
+    const search = document.querySelector("#search");
+
+    function render(query = "") {
+      catalog.replaceChildren();
+
+      const matches = films.filter(film =>
+        film.title.toLowerCase().includes(query.toLowerCase())
+      );
+
+      for (const film of matches) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="poster" aria-hidden="true">${film.icon}</div>
+          <div class="content">
+            <h2></h2>
+            <p></p>
+            <button type="button">Смотреть</button>
+          </div>
+        `;
+        card.querySelector("h2").textContent = `${film.title} (${film.year})`;
+        card.querySelector("p").textContent = film.description;
+        card.querySelector("button").addEventListener("click", () => {
+          player.replaceChildren();
+
+          const heading = document.createElement("h2");
+          heading.textContent = film.title;
+
+          const frame = document.createElement("iframe");
+          frame.src = `https://www.youtube-nocookie.com/embed/${film.youtubeId}`;
+          frame.title = film.title;
+          frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          frame.allowFullscreen = true;
+
+          const credit = document.createElement("p");
+          credit.textContent = `Автор: ${film.credit}`;
+
+          player.append(heading, frame, credit);
+          player.scrollIntoView({ behavior: "smooth" });
+        });
+        catalog.append(card);
+      }
+
+      if (!matches.length) catalog.textContent = "Ничего не найдено.";
+    }
+
+    search.addEventListener("input", () => render(search.value));
+    render();
+  </script>
+</body>
+</html>
